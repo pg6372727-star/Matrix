@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node scripts/check-source.js",
+    "test": "node scripts/check-source.js && node scripts/check-commands.js",
     "db:check": "node -e \"const Database=require('better-sqlite3'); const db=new Database(':memory:'); db.prepare('SELECT 1 AS ok').get(); db.close(); console.log('SQLite native binding OK')\""
   },
   "dependencies": {
