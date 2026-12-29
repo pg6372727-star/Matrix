@@ -67,7 +67,7 @@ if (client.blacklist && client.blacklist.has(message.author.id)) {
                 new ButtonBuilder().setLabel(`Invite Me`).setStyle(ButtonStyle.Link).setURL(`https://discord.com/api/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot`),
                 new ButtonBuilder().setLabel(`Support`).setStyle(ButtonStyle.Link).setURL(`https://discord.gg/uxwbXCkndv`)
             );
-            const premiumLink = 'https://discord.gg/sDeXvgHhkQ';
+            const premiumLink = 'https://discord.gg/uxwbXCkndv';
 
             if (upremend && Date.now() >= upremend) {
                 let scot = 0;
