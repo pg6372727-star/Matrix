@@ -7,6 +7,7 @@ on:
       - "commands/**"
       - "events/**"
       - "README.md"
+      - ".github/workflows/kaaju-rebrand.yml"
   workflow_dispatch:
 
 permissions:
