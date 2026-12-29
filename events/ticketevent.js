@@ -146,11 +146,11 @@ module.exports = (client) => {
     // Ticket Commands
 client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
-    const prefix = message.guild.prefix || '';
-    let datab = client.noprefix || []
-    if (!message.content.startsWith(prefix)) return;
+    const prefix = (await client.db.get(`prefix_${message.guild.id}`)) || '.';
+    const isNoPrefixUser = client.noprefix instanceof Set && client.noprefix.has(message.author.id);
+    if (!message.content.startsWith(prefix) && !isNoPrefixUser) return;
 
-    const args = message.content.slice(prefix.length).trim().split(/ +/);
+    const args = message.content.slice(message.content.startsWith(prefix) ? prefix.length : 0).trim().split(/ +/);
     const command = args.shift().toLowerCase();
     const { channel, guild } = message;
 
