@@ -6,7 +6,7 @@ module.exports = {
     category: 'info',
     premium: false,
     run: async (client, message, args) => {
-        const prefix = message.guild?.prefix || '&'; // Default prefix if not set
+        const prefix = message.guild?.prefix || '.'; // Default prefix if not set
 
         // First MessageSelectMenu (Main Categories)
         const selectMenu1 = new MessageSelectMenu()
@@ -88,7 +88,7 @@ module.exports = {
                 new MessageButton()
                     .setLabel('Invite Me')
                     .setStyle('LINK')
-                    .setURL('https://discord.com/api/oauth2/authorize?client_id=1333527963412594730&permissions=8&scope=bot'),
+                    .setURL('https://discord.com/api/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot'),
                 new MessageButton()
                     .setLabel('Support')
                     .setStyle('LINK')
@@ -112,7 +112,7 @@ module.exports = {
             })
             .setThumbnail(client.user.displayAvatarURL({ dynamic: true }))
             .setDescription(
-                `Hello! I'm Harm, your server security bot with powerful Antinuke features.\n\n<a:emoji_1725906997325:1306050585404903424> Prefix for this server: \`${prefix}\`\n<a:emoji_1725906997325:1306050585404903424>Type \`${prefix}antinuke enable\` to get started up!\n<a:emoji_1725906997325:1306050585404903424> Total Commands: \`${client.commands.size}\`\n`
+                `Hello! I'm Kaaju 💤, your multipurpose Discord bot.\n\n<a:emoji_1725906997325:1306050585404903424> Prefix for this server: \`${prefix}\`\n<a:emoji_1725906997325:1306050585404903424>Type \`${prefix}antinuke enable\` to get started up!\n<a:emoji_1725906997325:1306050585404903424> Total Commands: \`${client.commands.size}\`\n`
             )
             .addField(
                 '__Main Modules__',
@@ -130,7 +130,7 @@ module.exports = {
                 true
             )
             .setFooter({
-                text: 'Developed by Team Harm',
+                text: 'Kaaju 💤 • Multipurpose Bot',
                 iconURL: client.user.displayAvatarURL()
             });
 
