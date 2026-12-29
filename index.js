@@ -1,5 +1,6 @@
 require('dotenv').config();
 require('module-alias/register');
+require('./structures/compat');
 
 const Matrix = require('./structures/matrix.js');
 const client = new Matrix();
