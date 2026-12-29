@@ -1,7 +1,7 @@
 {
-  "name": "matrix-bot",
-  "version": "2.0.1",
-  "description": "Matrix Discord bot",
+  "name": "kaaju-discord-bot",
+  "version": "2.1.0",
+  "description": "Kaaju 💤 multipurpose Discord bot",
   "main": "index.js",
   "scripts": { "start": "node index.js", "test": "node --check index.js" },
   "dependencies": {

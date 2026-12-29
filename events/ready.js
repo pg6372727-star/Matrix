@@ -1,25 +1,18 @@
 module.exports = async (client) => {
-    client.on('ready', async () => {
-        const statuses = [
-            { name: `&help | @matrix`, type: `WATCHING` },
-            { name: `Protecting Servers`, type: `PLAYING` },
-            { name: `.gg/uxwbXCkndv`, type: `LISTENING` },
-            { name: `Matrix Devlopment`, type: `LISTENING` },
-            { name: `@Matrix for Info`, type: `LISTENING` }
-        ];
-
-        let index = 0;
-
-        setInterval(() => {
-            // Rotate through the statuses array
-            const status = statuses[index];
-            client.user.setPresence({
-                activities: [status],
-                status: `dnd`
-            });
-            index = (index + 1) % statuses.length; // Loop back to the start
-        }, 10000); // Change status every 10 seconds (adjust as needed)
-
-        client.logger.log(`Logged in to ${client.user.tag}`, 'ready');
-    });
+  client.on('ready', () => {
+    const statuses = [
+      { name: 'Kaaju 💤 | &help', type: 'WATCHING' },
+      { name: 'Protecting Servers', type: 'PLAYING' },
+      { name: 'Kaaju Development', type: 'LISTENING' },
+      { name: 'Kaaju 💤', type: 'LISTENING' }
+    ];
+    let index = 0;
+    const updatePresence = () => {
+      client.user.setPresence({ activities: [statuses[index]], status: 'online' });
+      index = (index + 1) % statuses.length;
+    };
+    updatePresence();
+    setInterval(updatePresence, 15000);
+    client.logger.log(`Kaaju 💤 logged in as ${client.user.tag}`, 'ready');
+  });
 };
