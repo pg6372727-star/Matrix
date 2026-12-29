@@ -49,6 +49,7 @@ jobs:
             echo "No extracted command files changed."
           else
             git commit -m "Restore extracted multipurpose command sources"
+            git pull --rebase origin main
             git push origin main
           fi
 
