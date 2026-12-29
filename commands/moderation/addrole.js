@@ -7,8 +7,8 @@ let roleAssignmentInterval
 let startTime
 
 module.exports = {
-    name: 'role',
-    aliases: ['r'],
+    name: 'addrole',
+    aliases: ['ar'],
     category: 'mod',
     premium: true,
 
