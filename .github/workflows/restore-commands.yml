@@ -51,3 +51,5 @@ jobs:
             git commit -m "Restore extracted multipurpose command sources"
             git push origin main
           fi
+
+# Trigger initial extraction after workflow registration.
