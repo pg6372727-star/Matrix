@@ -1,0 +1,92 @@
+const { MessageEmbed } = require('discord.js');
+
+const MAX_GLOBAL_SLASH_COMMANDS = 100;
+
+module.exports = (client) => {
+  const registeredNames = new Set();
+
+  client.on('ready', async () => {
+    try {
+      const definitions = [];
+      for (const command of client.commands.values()) {
+        const name = String(command.name || '').toLowerCase();
+        if (!/^[a-z0-9_-]{1,32}$/.test(name) || registeredNames.has(name)) continue;
+        registeredNames.add(name);
+        definitions.push({
+          name,
+          description: String(command.description || `Kaaju ${name} command`).slice(0, 100),
+          options: [{
+            type: 3,
+            name: 'arguments',
+            description: 'Command arguments (mentions and IDs can be typed here)',
+            required: false
+          }]
+        });
+        if (definitions.length >= MAX_GLOBAL_SLASH_COMMANDS) break;
+      }
+
+      await client.application.commands.set(definitions);
+      client.logger.log(`Registered ${definitions.length} Kaaju 💤 slash commands globally. ${Math.max(0, client.commands.size - definitions.length)} commands remain prefix-only because Discord allows 100 global commands.`, 'ready');
+    } catch (error) {
+      client.logger.log(`Slash command registration failed: ${error.message}`, 'error');
+    }
+  });
+
+  client.on('interactionCreate', async (interaction) => {
+    if (!interaction.isCommand || !interaction.isCommand()) return;
+
+    const command = client.commands.get(interaction.commandName);
+    if (!command || typeof command.run !== 'function') {
+      return interaction.reply({ content: 'This Kaaju command is unavailable. Please use the prefix command or contact support.', ephemeral: true }).catch(() => {});
+    }
+
+    const rawArgs = interaction.options.getString('arguments') || '';
+    const args = rawArgs.trim() ? rawArgs.trim().split(/\s+/) : [];
+    const prefix = (await client.db.get(`prefix_${interaction.guildId}`)) || '.';
+    const mentionIds = [...rawArgs.matchAll(/<@!?(\d+)>/g)].map(match => match[1]);
+    const userMentions = mentionIds.map(id => client.users.cache.get(id)).filter(Boolean);
+    const memberMentions = mentionIds.map(id => interaction.guild.members.cache.get(id)).filter(Boolean);
+    const roleIds = [...rawArgs.matchAll(/<@&(\d+)>/g)].map(match => match[1]);
+    const roleMentions = roleIds.map(id => interaction.guild.roles.cache.get(id)).filter(Boolean);
+
+    const send = async (payload) => {
+      if (typeof payload === 'string') return interaction.followUp({ content: payload });
+      return interaction.followUp(payload);
+    };
+
+    const message = {
+      id: interaction.id,
+      content: `${prefix}${interaction.commandName}${rawArgs ? ' ' + rawArgs : ''}`,
+      author: interaction.user,
+      member: interaction.member,
+      guild: interaction.guild,
+      channel: {
+        id: interaction.channelId,
+        name: interaction.channel?.name,
+        guild: interaction.guild,
+        send
+      },
+      client,
+      createdTimestamp: Date.now(),
+      mentions: {
+        users: { first: () => userMentions[0] || null, cache: new Map(userMentions.map(user => [user.id, user])), some: fn => userMentions.some(fn) },
+        members: { first: () => memberMentions[0] || null, cache: new Map(memberMentions.map(member => [member.id, member])) },
+        roles: { first: () => roleMentions[0] || null, cache: new Map(roleMentions.map(role => [role.id, role])) }
+      },
+      reply: send,
+      react: async () => null,
+      delete: async () => null,
+      toJSON: () => ({ id: interaction.id, content: `${prefix}${interaction.commandName} ${rawArgs}`, author: interaction.user })
+    };
+
+    try {
+      await interaction.deferReply();
+      await command.run(client, message, args);
+    } catch (error) {
+      console.error(`[Kaaju] Slash command /${interaction.commandName} failed:`, error);
+      const payload = { content: 'Kaaju 💤 could not complete that command. Check the bot logs for details.', ephemeral: true };
+      if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
+      else await interaction.reply(payload).catch(() => {});
+    }
+  });
+};
