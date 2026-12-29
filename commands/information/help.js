@@ -112,12 +112,12 @@ module.exports = {
             })
             .setThumbnail(client.user.displayAvatarURL({ dynamic: true }))
             .setDescription(
-                `Hello! I'm Kaaju 💤, your multipurpose Discord bot.\n\n<a:emoji_1725906997325:1306050585404903424> Prefix for this server: \`${prefix}\`\n<a:emoji_1725906997325:1306050585404903424>Type \`${prefix}antinuke enable\` to get started up!\n<a:emoji_1725906997325:1306050585404903424> Total Commands: \`${client.commands.size}\`\n`
+                `Hello! I'm Kaaju 💤, your multipurpose Discord bot.\n\n💤 Prefix for this server: \`${prefix}\`\n💤Type \`${prefix}antinuke enable\` to get started up!\n💤 Total Commands: \`${client.commands.size}\`\n`
             )
             .addField(
                 '__Main Modules__',
                 `
-                <:Security:1317554933326942289> **AntiNuke**\n<:Moderation:1317554818902003753> **Moderation**\n<:anxExtra:1317555079066161152> **Utility**\n<:Welcome:1317554790905024512> **Welcomer**\n**Links**\n[Support](https://discord.gg/uxwbXCkndv) **|** [Invite Me](https://discord.com/oauth2/authorize?client_id=1317459455516086292&permissions=8&integration_type=0&scope=bot+applications.commands)
+                🛡️ **AntiNuke**\n🔨 **Moderation**\n🧰 **Utility**\n👋 **Welcomer**\n**Links**\n[Support](https://discord.gg/uxwbXCkndv) **|** [Invite Me](https://discord.com/oauth2/authorize?client_id=1317459455516086292&permissions=8&integration_type=0&scope=bot+applications.commands)
                 `,
                 true
             )
@@ -125,7 +125,7 @@ module.exports = {
             .addField(
                 '__Extra Modules__',
                 `
-                <:Voice:1317554776384340008> **Voice**\n<:banHammer:1317555225397166142> **Custom Role**\n<:Globe:1317554760043200522> **Logging**\n<:anxSettings:1317555098435457064> **Automod**\n<:anxGW:1317555051665035406> **Giveaway**\n<:anxMedia:1317555198146773003> **AutoResponder**\n<:Voice:1317554776384340008> **Join To Create**\n<:anxTicket:1317555267810099250> **Fun**
+                🔊 **Voice**\n🔨 **Custom Role**\n🌐 **Logging**\n⚙️ **Automod**\n🎉 **Giveaway**\n📢 **AutoResponder**\n🔊 **Join To Create**\n🎫 **Fun**
                 `,
                 true
             )
