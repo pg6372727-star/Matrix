@@ -1,4 +1,5 @@
 /** @format */
+const { MessageEmbed } = require('discord.js');
 
 module.exports = {
   name: 'steal',
@@ -10,6 +11,9 @@ module.exports = {
   botPerms: ['Administrator'],
   owner: false,
 
+  run: async (client, message, args) => {
+    return module.exports.execute(client, message, args, message.guild?.prefix || '.');
+  },
   execute: async (client, message, args, prefix) => {
 
   
@@ -35,14 +39,14 @@ module.exports = {
         });
         return message.channel.send(`${client.emoji.tick} Successfully Added Emoji(s) : <:${newEmoji.name}:${newEmoji.id}>`);
       } catch (error) {
-        return message.channel.send({embeds: [ new client.emb().desc(`\`\`\`\n${error}\`\`\``)]});
+        return message.channel.send({embeds: [ new MessageEmbed().setColor(client.color).setDescription(`\`\`\`\n${error}\`\`\``)]});
       }
     }
 
       
     }
     
-            if (!args) return message.reply({ content: `${client.emoji.cross} No emojis provided!` });
+            if (!Array.isArray(args) || args.length === 0) return message.reply({ content: `${client.emoji.cross} No emojis provided!` });
     
         const emojiargs = args.join("");
         let animemojis = emojiargs.match(/[a][:]([A-Za-z0-9_~])+[:]\d{15,}/g) || ref?.content?.match(/[a][:]([A-Za-z0-9_~])+[:]\d{15,}/g);
