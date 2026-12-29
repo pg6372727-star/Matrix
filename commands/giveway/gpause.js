@@ -66,7 +66,7 @@ module.exports = {
                     new MessageEmbed()
                         .setTitle('<a:giftr_gift:1303862171507228714> __**Giveaway Paused**__ <a:giftr_gift:1303862171507228714> ')
 .setDescription(`**<a:Black_Dot:1262468871160598638> Prize:** ${giveaway.prize}
- **<a:Black_Dot:1262468871160598638> New Winners:** ${winners}
+ **<a:Black_Dot:1262468871160598638> New Winners:** ${giveaway.winnerCount}
  **<a:Black_Dot:1262468871160598638> Hosted By:** ${message.author}
 **Status:** **Paused*`)
 .setColor('BLACK')
