@@ -1,7 +1,22 @@
 const { MessageEmbed, MessageActionRow, MessageButton, MessageSelectMenu } = require('discord.js');
 
 const PAGE_SIZE = 20;
-const clean = (value) => String(value || 'other').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+const clean = (value) => String(value || 'other').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'other';
+const CATEGORY_LABELS = {
+    automod: 'Auto Moderation',
+    coustomrole: 'Custom Roles',
+    create2join: 'Join to Create',
+    dev: 'Developer',
+    fun: 'Fun',
+    giveway: 'Giveaways',
+    information: 'Information & Utility',
+    logs: 'Logging',
+    moderation: 'Moderation',
+    premium: 'Premium',
+    ticket: 'Tickets',
+    voice: 'Voice',
+    welcomer: 'Welcomer'
+};
 
 module.exports = {
     name: 'help',
@@ -17,18 +32,20 @@ module.exports = {
 
         const categoryMap = new Map();
         for (const command of allCommands) {
-            const key = clean(command.category || command.directory || 'other');
+            // The loader's directory is the canonical category. Legacy command.category
+            // values are inconsistent across old modules, so never group by them.
+            const key = clean(command.directory || command.category || 'other');
             if (!categoryMap.has(key)) categoryMap.set(key, []);
             categoryMap.get(key).push(command);
         }
 
-        const categories = [...categoryMap.keys()].sort();
+        const categories = [...categoryMap.keys()].sort((a, b) => (CATEGORY_LABELS[a] || a).localeCompare(CATEGORY_LABELS[b] || b));
         const options = [
             { label: 'All commands', value: 'all', description: 'Browse every loaded command.' },
             ...categories.slice(0, 24).map(key => ({
-                label: key.slice(0, 25),
+                label: (CATEGORY_LABELS[key] || key.replace(/[-_]/g, ' ').replace(/\b\w/g, char => char.toUpperCase())).slice(0, 25),
                 value: key.slice(0, 100),
-                description: `Browse ${categoryMap.get(key).length} commands.`.slice(0, 100)
+                description: `Browse all ${categoryMap.get(key).length} commands in this category.`.slice(0, 100)
             }))
         ];
 
@@ -76,7 +93,7 @@ module.exports = {
             const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
             page = Math.min(Math.max(page, 0), totalPages - 1);
             const visible = list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-            const heading = selected === 'all' ? 'All commands' : `${selected.charAt(0).toUpperCase() + selected.slice(1)} commands`;
+            const heading = selected === 'all' ? 'All commands' : `${CATEGORY_LABELS[selected] || selected.replace(/[-_]/g, ' ').replace(/\b\w/g, char => char.toUpperCase())} commands`;
             const description = visible.length
                 ? visible.map(command => `• \`${command.name}\`${command.aliases?.length ? ` — aliases: ${command.aliases.map(alias => `\`${alias}\``).join(', ')}` : ''}`).join('\n')
                 : 'No commands were found in this category.';
