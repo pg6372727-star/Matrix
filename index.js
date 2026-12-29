@@ -19,7 +19,7 @@ async function main() {
     }
     await client.login(token);
   } catch (error) {
-    console.error('[Matrix] Startup failed:', error);
+    console.error('[Kaaju] Startup failed:', error);
     process.exitCode = 1;
   }
 }
