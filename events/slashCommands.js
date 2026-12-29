@@ -49,6 +49,20 @@ module.exports = (client) => {
       return interaction.reply({ content: 'This Kaaju command is unavailable. Please use the prefix command or contact support.', ephemeral: true }).catch(() => {});
     }
 
+    if (command.premium) {
+      const [userPremium, serverPremium] = await Promise.all([
+        client.db.get(`uprem_${interaction.user.id}`),
+        client.db.get(`sprem_${interaction.guildId}`)
+      ]);
+      const isOwner = Array.isArray(client.config.owner) && client.config.owner.includes(interaction.user.id);
+      if (!isOwner && !userPremium && !serverPremium) {
+        return interaction.reply({
+          content: 'This Kaaju 💤 command requires Premium. Visit the support server for details.',
+          ephemeral: true
+        }).catch(() => {});
+      }
+    }
+
     const rawArgs = interaction.options.getString('arguments') || '';
     const args = rawArgs.trim() ? rawArgs.trim().split(/\s+/) : [];
     const prefix = (await client.db.get(`prefix_${interaction.guildId}`)) || '.';
