@@ -82,10 +82,22 @@ module.exports = class Matrix extends Client {
     for (const directory of directories) {
       const files = fs.readdirSync(`${root}/${directory}`).filter(name => name.endsWith('.js'));
       for (const fileName of files) {
-        const file = require(`${root}/${directory}/${fileName}`);
-        if (file && file.name) this.commands.set(file.name, { directory, ...file });
+        try {
+          const file = require(`${root}/${directory}/${fileName}`);
+          if (!file || typeof file.name !== 'string' || typeof file.run !== 'function') {
+            this.logger.log(`Skipped invalid command module: ${directory}/${fileName}`, 'warn');
+            continue;
+          }
+          if (this.commands.has(file.name)) {
+            this.logger.log(`Duplicate command name "${file.name}" in ${directory}/${fileName}; later file skipped.`, 'warn');
+            continue;
+          }
+          this.commands.set(file.name, { directory, ...file });
+        } catch (error) {
+          this.logger.log(`Failed loading ${directory}/${fileName}: ${error.message}`, 'error');
+        }
       }
     }
-    this.logger.log(`Loaded ${this.commands.size} commands.`, 'cmd');
+    this.logger.log(`Loaded ${this.commands.size} Kaaju 💤 commands.`, 'cmd');
   }
 };
