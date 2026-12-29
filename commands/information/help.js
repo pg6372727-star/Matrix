@@ -46,7 +46,7 @@ module.exports = {
 
         const homeEmbed = new MessageEmbed()
             .setColor(client.color || '#D4AF37')
-            .setAuthor(message.author.tag, message.author.displayAvatarURL({ dynamic: true }))
+            .setAuthor({ name: message.author.tag, iconURL: message.author.displayAvatarURL({ dynamic: true }) })
             .setThumbnail(client.user.displayAvatarURL({ dynamic: true }))
             .setDescription([
                 `Hello! I'm **Kaaju 💤**, your multipurpose Discord bot.`,
@@ -62,7 +62,7 @@ module.exports = {
                 { name: 'More modules', value: '🔊 Voice • 🌐 Logging • ⚙️ Automod • 🎉 Giveaways • 🎫 Tickets', inline: false },
                 { name: 'Links', value: '[Support Server](https://discord.gg/uxwbXCkndv) • [Invite Kaaju](https://discord.com/oauth2/authorize?client_id=' + client.user.id + '&permissions=8&scope=bot%20applications.commands)', inline: false }
             )
-            .setFooter('Kaaju 💤 • Multipurpose Bot');
+            .setFooter({ text: 'Kaaju 💤 • Multipurpose Bot' });
 
         const rows = [new MessageActionRow().addComponents(menu)];
         const helpMessage = await message.channel.send({ embeds: [homeEmbed], components: [...rows, controls(0, 1, true)] });
@@ -82,10 +82,10 @@ module.exports = {
                 : 'No commands were found in this category.';
             const embed = new MessageEmbed()
                 .setColor(client.color || '#D4AF37')
-                .setAuthor(client.user.username, client.user.displayAvatarURL({ dynamic: true }))
+                .setAuthor({ name: client.user.username, iconURL: client.user.displayAvatarURL({ dynamic: true }) })
                 .setTitle(heading)
                 .setDescription(description.slice(0, 4000))
-                .setFooter(`Page ${page + 1}/${totalPages} • ${list.length} commands • Kaaju 💤`);
+                .setFooter({ text: `Page ${page + 1}/${totalPages} • ${list.length} commands • Kaaju 💤` });
             const payload = { embeds: [embed], components: [new MessageActionRow().addComponents(menu), controls(page, totalPages)] };
             if (interaction) return interaction.update(payload);
             return helpMessage.edit(payload);
