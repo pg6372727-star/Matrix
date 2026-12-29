@@ -39,7 +39,7 @@ module.exports = (client) => {
       return interaction.reply({ content: 'Kaaju commands are available inside servers.', ephemeral: true }).catch(() => {});
     }
 
-    const command = client.commands.get(interaction.commandName);
+    const command = client.commands.get(interaction.commandName) || client.commands.find(item => String(item.name).toLowerCase() === interaction.commandName);
     if (!command || typeof command.run !== 'function') {
       return interaction.reply({ content: 'This Kaaju command is unavailable. Please use the prefix command or contact support.', ephemeral: true }).catch(() => {});
     }
@@ -91,6 +91,7 @@ module.exports = (client) => {
     try {
       await interaction.deferReply();
       await command.run(client, message, args);
+      if (firstResponse) await interaction.editReply({ content: 'Kaaju 💤 command completed.' });
     } catch (error) {
       console.error(`[Kaaju] Slash command /${interaction.commandName} failed:`, error);
       const payload = { content: 'Kaaju 💤 could not complete that command. Check the bot logs for details.', ephemeral: true };
