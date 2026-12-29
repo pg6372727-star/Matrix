@@ -1,4 +1,4 @@
-# Node.js CI for Matrix
+# Node.js CI for Kaaju
 name: Node.js CI
 
 on:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20.x, 22.x, 24.x]
+        node-version: [22.x, 24.x]
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js ${{ matrix.node-version }}
@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
-      # npm install refreshes package-lock.json after dependency removal.
-      - run: npm install --no-audit --no-fund
-      - run: npm test
+      - name: Install dependencies and refresh lockfile
+        run: npm install --no-audit --no-fund
+      - name: Verify SQLite native binding
+        run: npm run db:check
+      - name: Run syntax checks
+        run: npm test
