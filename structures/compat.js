@@ -1,7 +1,6 @@
 const discord = require('discord.js');
 
-// Keep the public source compatible with its pinned discord.js v13 runtime
-// while allowing commands written with v14 builder names to load.
+// Keep builder aliases available to commands written for either discord.js API.
 discord.EmbedBuilder = discord.EmbedBuilder || discord.MessageEmbed;
 discord.ActionRowBuilder = discord.ActionRowBuilder || discord.MessageActionRow;
 discord.ButtonBuilder = discord.ButtonBuilder || discord.MessageButton;
@@ -28,6 +27,7 @@ if (!discord.PermissionsBitField && discord.Permissions?.FLAGS) {
   discord.PermissionsBitField = { Flags: flags };
 }
 
+const majorVersion = Number(String(discord.version || '13').split('.')[0]);
 const embedPrototype = discord.MessageEmbed?.prototype;
 if (embedPrototype && !embedPrototype.__kaajuBuilderCompat) {
   const originalSetFooter = embedPrototype.setFooter;
@@ -35,14 +35,18 @@ if (embedPrototype && !embedPrototype.__kaajuBuilderCompat) {
 
   embedPrototype.setFooter = function (footer, iconURL) {
     if (footer && typeof footer === 'object') {
-      return originalSetFooter.call(this, footer.text || '', footer.iconURL);
+      return majorVersion >= 14
+        ? originalSetFooter.call(this, footer)
+        : originalSetFooter.call(this, footer.text || '', footer.iconURL);
     }
     return originalSetFooter.call(this, footer, iconURL);
   };
 
   embedPrototype.setAuthor = function (author, iconURL, url) {
     if (author && typeof author === 'object') {
-      return originalSetAuthor.call(this, author.name || '', author.iconURL, author.url);
+      return majorVersion >= 14
+        ? originalSetAuthor.call(this, author)
+        : originalSetAuthor.call(this, author.name || '', author.iconURL, author.url);
     }
     return originalSetAuthor.call(this, author, iconURL, url);
   };
