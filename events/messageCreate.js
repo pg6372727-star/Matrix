@@ -321,25 +321,7 @@ const embed = new EmbedBuilder()
                     console.error(`Command "${command.name}" does not have a run function.`);
                 }
 
-                const weboo = new WebhookClient({
-                    url: `https://discord.com/api/webhooks/1366734020418998393/g7mCcYPecncULeHBiPWw7pCO05ae-CYK_kTA0UnveWjxt1-x4MUInXQBr5plcGOeZqRn`
-                });
-                const commandlog = new EmbedBuilder()
-                    .setAuthor({
-                        name: message.author.tag, 
-                        iconURL: message.author.displayAvatarURL({ dynamic: true })
-                    })
-                    .setColor(client.color)
-                    .setThumbnail(message.author.displayAvatarURL({
-                        dynamic: true
-                    }))
-                    .setTimestamp()
-                    .setDescription(
-                        `Command Ran In : \`${message.guild.name} | ${message.guild.id}\`\n Command Ran In Channel : \`${message.channel.name} | ${message.channel.id}\`\n Command Name : \`${command.name}\`\n Command Executor : \`${message.author.tag} | ${message.author.id}\`\n Command Content : \`${message.content}\``
-                    );
-                weboo.send({
-                    embeds: [commandlog]
-                }).catch(err => console.error("Failed to send command log webhook:", err));
+                console.log(`[Kaaju] ${command.name} used by ${message.author.tag} in ${message.guild.name}`);
 
             } else {
                 const customdata = await getCustomData(message.guild.id);
