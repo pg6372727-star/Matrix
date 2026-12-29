@@ -35,6 +35,10 @@ module.exports = (client) => {
   client.on('interactionCreate', async (interaction) => {
     if (!interaction.isCommand || !interaction.isCommand()) return;
 
+    if (!interaction.guild) {
+      return interaction.reply({ content: 'Kaaju commands are available inside servers.', ephemeral: true }).catch(() => {});
+    }
+
     const command = client.commands.get(interaction.commandName);
     if (!command || typeof command.run !== 'function') {
       return interaction.reply({ content: 'This Kaaju command is unavailable. Please use the prefix command or contact support.', ephemeral: true }).catch(() => {});
@@ -49,9 +53,14 @@ module.exports = (client) => {
     const roleIds = [...rawArgs.matchAll(/<@&(\d+)>/g)].map(match => match[1]);
     const roleMentions = roleIds.map(id => interaction.guild.roles.cache.get(id)).filter(Boolean);
 
+    let firstResponse = true;
     const send = async (payload) => {
-      if (typeof payload === 'string') return interaction.followUp({ content: payload });
-      return interaction.followUp(payload);
+      const data = typeof payload === 'string' ? { content: payload } : payload;
+      if (firstResponse) {
+        firstResponse = false;
+        return interaction.editReply(data);
+      }
+      return interaction.followUp(data);
     };
 
     const message = {
