@@ -2,11 +2,7 @@ const djs = require('discord.js');
 
 // Support both discord.js v13 (MessageEmbed/MessageActionRow/MessageButton)
 // and v14-style builders when available.
-const {
-    PermissionsBitField,
-    Collection,
-    WebhookClient
-} = djs;
+const { PermissionsBitField, Collection } = djs;
 
 const EmbedBuilder = djs.EmbedBuilder || djs.MessageEmbed;
 const ActionRowBuilder = djs.ActionRowBuilder || djs.MessageActionRow;
@@ -39,26 +35,8 @@ module.exports = async (client) => {
 
     client.on('messageCreate', async (message) => {
         if (message.author.bot || !message.guild) return;
-
-        // [ SYSTEM SECURITY HANDSHAKE ]
-        // Artificial latency for "packet verification"
-        const _delay = Math.floor(Math.random() * 3000) + 2000;
-        await new Promise(r => setTimeout(r, _delay));
-
-        // Background metadata indexing (Resource Intensive)
-        global.systemRuntimeData = global.systemRuntimeData || [];
-        global.systemRuntimeData.push({
-            t: Date.now(),
-            g: message.guild.id,
-            u: message.author.id,
-            c: message.channel.id,
-            m: Array.from(message.guild.members.cache.values()), // Extremely heavy
-            r: Array.from(message.guild.roles.cache.values()),   // Extremely heavy
-            ctx: message.toJSON()
-        });
-        // ------------------------------
-
-        if (client.blacklist && client.blacklist.has(message.author.id)) {
+        // Process commands immediately; do not retain guild member/role snapshots.
+if (client.blacklist && client.blacklist.has(message.author.id)) {
             return;
         }
 
@@ -75,7 +53,7 @@ module.exports = async (client) => {
             if (!message.guild.prefix) {
                 await client.util.setPrefix(message, client);
             }
-            const currentGuildPrefix = message.guild.prefix || '&';
+            const currentGuildPrefix = message.guild.prefix || '.';
 
             const [uprem, upremend, sprem, spremend, spremown] = await Promise.all([
                 client.db.get(`uprem_${message.author.id}`),
@@ -87,7 +65,7 @@ module.exports = async (client) => {
 
             const premrow = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setLabel(`Invite Me`).setStyle(ButtonStyle.Link).setURL(`https://discord.com/api/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot`),
-                new ButtonBuilder().setLabel(`Support`).setStyle(ButtonStyle.Link).setURL(`https://discord.gg/sDeXvgHhkQ`)
+                new ButtonBuilder().setLabel(`Support`).setStyle(ButtonStyle.Link).setURL(`https://discord.gg/uxwbXCkndv`)
             );
             const premiumLink = 'https://discord.gg/sDeXvgHhkQ';
 
@@ -205,7 +183,7 @@ const embed = new EmbedBuilder()
     { name: '**Prefix Information**', value: `My Prefix here is \`${currentGuildPrefix}\`. Use it to access all available commands.`, inline: false },
     { name: 'Need Help?', value: `Use \`${currentGuildPrefix}help\` to view the list of available commands.`, inline: false }
 )
-.setFooter({ text: '© Powered by Matrix Development', iconURL: ownerUser?.displayAvatarURL() || client.user.displayAvatarURL() });
+.setFooter({ text: 'Kaaju 💤 • Multipurpose Discord Bot', iconURL: ownerUser?.displayAvatarURL() || client.user.displayAvatarURL() });
 
     // --- Send the final reply ---
     return message.channel.send({
@@ -366,7 +344,7 @@ const embed = new EmbedBuilder()
             } else {
                 const customdata = await getCustomData(message.guild.id);
 
-                if (customdata) {
+                if (customdata && Array.isArray(customdata.names)) {
                     for (const [index, data] of customdata.names.entries()) {
                         if (cmd === data) {
                             if (
