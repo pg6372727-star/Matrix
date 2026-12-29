@@ -24,11 +24,11 @@ module.exports = {
 
         // Ensure a ticket category exists
         let ticketCategory = message.guild.channels.cache.find(
-            (ch) => ch.name === 'Matrix Ticket' && ch.type === 'GUILD_CATEGORY'
+            (ch) => ch.name === 'Kaaju Ticket' && ch.type === 'GUILD_CATEGORY'
         );
 
         if (!ticketCategory) {
-            ticketCategory = await message.guild.channels.create('Matrix Ticket', {
+            ticketCategory = await message.guild.channels.create('Kaaju Ticket', {
                 type: 'GUILD_CATEGORY',
                 permissionOverwrites: [{ id: message.guild.id, deny: [Permissions.FLAGS.VIEW_CHANNEL] }],
             });
@@ -46,7 +46,7 @@ module.exports = {
 
         // Ticket panel embed
         const ticketPanelEmbed = new MessageEmbed()
-            .setTitle('Matrix Ticket Panel')
+            .setTitle('Kaaju Ticket Panel')
             .setDescription('Click the button below to create a ticket. You will be prompted to provide a reason.')
             .setColor('BLACK')
             .setThumbnail(client.user.displayAvatarURL());

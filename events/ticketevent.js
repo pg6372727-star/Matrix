@@ -29,11 +29,11 @@ module.exports = (client) => {
             const reason = interaction.fields.getTextInputValue('ticket_reason');
 
             let ticketCategory = guild.channels.cache.find(
-                (ch) => ch.name === 'Matrix Ticket' && ch.type === 'GUILD_CATEGORY'
+                (ch) => ch.name === 'Kaaju Ticket' && ch.type === 'GUILD_CATEGORY'
             );
 
             if (!ticketCategory) {
-                ticketCategory = await guild.channels.create('Matrix Ticket', {
+                ticketCategory = await guild.channels.create('Kaaju Ticket', {
                     type: 'GUILD_CATEGORY',
                     permissionOverwrites: [{ id: guild.id, deny: [Permissions.FLAGS.VIEW_CHANNEL] }]
                 });
@@ -72,7 +72,7 @@ module.exports = (client) => {
             });
 
             const ticketEmbed = new MessageEmbed()
-                .setTitle(' | Matrix Ticket')
+                .setTitle(' | Kaaju Ticket')
                 .setDescription(`Thanks <@${user.id}> For Creating Ticket A staff member will assist you shortly.\n\n **Reason:** __**${reason}**__ \n`)
                 .setColor('BLACK')
                 .setFooter('Click the button below to close this ticket.', client.user.displayAvatarURL());
@@ -159,7 +159,7 @@ client.on('messageCreate', async (message) => {
     
         const type = args[0];
         if (!type || (type !== "user" && type !== "role")) {
-            return message.reply("Usage: `&tadd user @User / UserID` or `&tadd role @Role / RoleID`");
+            return message.reply("Usage: `.tadd user @User / UserID` or `.tadd role @Role / RoleID`");
         }
     
         let target = message.mentions.members.first() || message.mentions.roles.first();
@@ -193,7 +193,7 @@ client.on('messageCreate', async (message) => {
     
         const type = args[0];
         if (!type || (type !== "user" && type !== "role")) {
-            return message.reply("Usage: `&tremove user @User / UserID` or `&tremove role @Role / RoleID`");
+            return message.reply("Usage: `.tremove user @User / UserID` or `.tremove role @Role / RoleID`");
         }
     
         let target = message.mentions.members.first() || message.mentions.roles.first();
