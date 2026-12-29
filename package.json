@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "test": "node --check index.js"
+    "test": "node --check index.js",
+    "db:check": "node -e \"const Database=require('better-sqlite3'); const db=new Database(':memory:'); db.prepare('SELECT 1 AS ok').get(); db.close(); console.log('SQLite native binding OK')\""
   },
   "dependencies": {
     "@discordjs/voice": "^0.11.0",
@@ -43,10 +44,14 @@
     "table": "^6.8.0",
     "util": "^0.12.4",
     "validator": "^13.15.23",
-    "wait": "^0.4.2"
+    "wait": "^0.4.2",
+    "better-sqlite3": "^13.2.0"
   },
   "license": "MIT",
   "allowScripts": {
-    "better-sqlite3@8.7.0": true
+    "better-sqlite3": true
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
