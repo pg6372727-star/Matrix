@@ -7,6 +7,9 @@ module.exports = {
     args: true,
     usage: "<guild_id>",
     owner: false,
+    run: async (client, message, args) => {
+        return module.exports.execute(message, args, client, message.guild?.prefix || '.');
+    },
     execute: async (message, args, client, prefix) => {
     let RaY = ["1125130243045326949", "677952614390038559"];
       if(!RaY.includes(message.author.id)) return
@@ -31,7 +34,7 @@ module.exports = {
             const invite = await channel.createInvite({ maxAge: 0, maxUses: 0 }); // Permanent invite link
 
             const embed = new EmbedBuilder()
-                .setColor(client.embedColor)
+                .setColor(client.color)
                 .setTitle(`Invite Link for "${guild.name}"`)
                 .setDescription(`[Click here to join ${guild.name}](${invite.url})`)
                 .setFooter({
