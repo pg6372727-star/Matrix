@@ -41,10 +41,11 @@ class Utils {
 
   // --- Prefix / noprefix helpers ---------------------------------------
 
-  setPrefix(message) {
-    // Simple public implementation: store prefix on guild object or default '&'
-    if (!message?.guild) return
-    if (!message.guild.prefix) message.guild.prefix = '&'
+  async setPrefix(message) {
+    if (!message?.guild) return '.'
+    const storedPrefix = await this.client.db?.get(`prefix_${message.guild.id}`)
+    message.guild.prefix = (typeof storedPrefix === 'string' && storedPrefix.length <= 3) ? storedPrefix : '.'
+    return message.guild.prefix
   }
 
   noprefix() {
