@@ -267,25 +267,14 @@ const embed = new EmbedBuilder()
                             timestamps.set(userCountKey, commandCount);
 
                             if (commandCount > commandLimit) {
-                                if (!client.blacklist.has(message.author.id)) {
-                                    client.blacklist.add(message.author.id);
-                                    client.db.set(`blacklist_${message.author.id}`, true).catch(console.error);
-                                    console.log(`User ${message.author.tag} (${message.author.id}) blacklisted for spamming.`);
-
-                                    const ricky = new EmbedBuilder()
-                                        .setColor(client.color)
-                                        .setTitle('Blacklisted for Spamming')
-                                        .setDescription(`You have been blacklisted for spamming commands. Please refrain from such behavior.`)
-                                        .addFields([{
-                                            name: 'Support Server',
-                                            value: '[Join our support server](https://discord.gg/sDeXvgHhkQ)',
-                                            inline: true
-                                        }])
-                                        .setTimestamp();
-                                    return message.channel.send({
-                                        embeds: [ricky]
-                                    });
-                                }
+                                const warning = await message.channel.send({
+                                    embeds: [
+                                        new EmbedBuilder()
+                                            .setColor(client.color)
+                                            .setDescription(`${client.emoji.cross} | Too many repeated commands. Please wait for the cooldown to expire.`)
+                                    ]
+                                });
+                                setTimeout(() => warning.delete().catch(() => {}), 3000);
                                 return;
                             }
 
