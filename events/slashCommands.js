@@ -8,7 +8,12 @@ module.exports = (client) => {
   client.on('ready', async () => {
     try {
       const definitions = [];
-      for (const command of client.commands.values()) {
+      const categoryPriority = ['information', 'moderation', 'automod', 'voice', 'welcomer', 'ticket', 'giveway', 'logs', 'premium', 'fun', 'create2join', 'coustomrole', 'dev'];
+      const orderedCommands = [...client.commands.values()].sort((a, b) =>
+        categoryPriority.indexOf(a.directory) - categoryPriority.indexOf(b.directory) ||
+        String(a.name).localeCompare(String(b.name))
+      );
+      for (const command of orderedCommands) {
         const name = String(command.name || '').toLowerCase();
         if (!/^[a-z0-9_-]{1,32}$/.test(name) || registeredNames.has(name)) continue;
         registeredNames.add(name);
