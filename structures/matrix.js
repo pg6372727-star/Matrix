@@ -25,14 +25,14 @@ module.exports = class Matrix extends Client {
     this.blacklistserver = new Set();
     this.noprefix = new Set();
     this.emoji = {
-      tick: '<:tick:1317818894546898985>',
-      cross: '<:cross:1317733546261217300>',
-      dot: '<:reddot:1317860462028914700>',
-      drax: '<:stolen_emoji:1290697912745066527>',
-      dev: '<:stolen_emoji:1290698015090409473>',
-      qt: '<:stolen_emoji:1290698153892249682>',
-      dil: '<:stolen_emoji:1290697774891012228>',
-      arrow: '<:stolen_emoji:1290698179536224309>'
+      tick: '✅',
+      cross: '❌',
+      dot: '🔴',
+      drax: '🛡️',
+      dev: '👨‍💻',
+      qt: '💤',
+      dil: '✨',
+      arrow: '➡️'
     };
     this.util = new Utils(this);
     this.Sweeper = new Sweepers(this);
@@ -42,10 +42,10 @@ module.exports = class Matrix extends Client {
     this.snek = require('axios');
 
     this.on('error', error => console.error('[Kaaju] Client error:', error));
-    process.on('unhandledRejection', error => console.error('[Matrix] Unhandled rejection:', error));
-    process.on('uncaughtException', error => console.error('[Matrix] Uncaught exception:', error));
-    process.on('warning', warning => console.warn('[Matrix] Warning:', warning));
-    this.on('rateLimit', info => console.warn('[Matrix] Rate limit:', info));
+    process.on('unhandledRejection', error => console.error('[Kaaju] Unhandled rejection:', error));
+    process.on('uncaughtException', error => console.error('[Kaaju] Uncaught exception:', error));
+    process.on('warning', warning => console.warn('[Kaaju] Warning:', warning));
+    this.on('rateLimit', info => console.warn('[Kaaju] Rate limit:', info));
   }
 
   async initializedata() {
