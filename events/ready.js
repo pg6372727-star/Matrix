@@ -1,7 +1,7 @@
 module.exports = async (client) => {
   client.on('ready', () => {
     const statuses = [
-      { name: 'Kaaju 💤 | &help', type: 'WATCHING' },
+      { name: 'Kaaju 💤 | .help', type: 'WATCHING' },
       { name: 'Protecting Servers', type: 'PLAYING' },
       { name: 'Kaaju Development', type: 'LISTENING' },
       { name: 'Kaaju 💤', type: 'LISTENING' }
