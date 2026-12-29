@@ -1,82 +1,40 @@
-const mongoose = require('mongoose');
-
-const Schema = mongoose.Schema({
-    _id: {
-        type: String,
-        required: true
-    },
-    data: {
-        name: String,
-        region: String,
-        owner: {
-            id: String,
-            tag: String
-        },
-        joinedAt: Date,
-        leftAt: Date,
-        bots: {
-            type: Number,
-            default: 0
-        }
-    },
-    booster: {
-        type: String
-    },
-    welcome: {
-        autodel: {
-            type: Number,
-            default: 0
-        },
-        enabled: Boolean,
-        channel: String,
-        content: String,
-        embed: {
-            image: String,
-            description: String,
-            color: String,
-            title: String,
-            thumbnail: Boolean,
-            footer: String
-        }
-    },
-    autorole: {
-        type: Array,
-        default: []
-    },
-    leaveChannel: {   // Add this field for leave messages
-        type: String,
-        default: null
-    }
-});
-
-const Model = mongoose.model('guild2', Schema);
-
+const db = require('../structures/modelStore');
+const PREFIX = 'matrix:guild-settings:';
+const defaults = () => ({ welcome: { autodel: 0, enabled: false, channel: null, content: '', embed: {} }, autorole: [], leaveChannel: null });
+function settings(data = {}) {
+  const result = { ...defaults(), ...data };
+  result.welcome = { ...defaults().welcome, ...(data.welcome || {}) };
+  result.autorole = Array.isArray(data.autorole) ? data.autorole : [];
+  result.save = async function() {
+    const plain = { ...this }; delete plain.save;
+    await db.set(PREFIX + this._id, plain);
+    return this;
+  };
+  return result;
+}
 module.exports = {
-    getSettingsar: async (guild) => {
-        let guildData = await Model.findOne({ _id: guild.id });
-        if (!guildData) {
-            guildData = new Model({
-                _id: guild.id,
-                data: {
-                    name: guild.name,
-                    region: guild.preferredLocale,
-                    owner: {
-                        id: guild.ownerId,
-                        tag: guild.members.cache.get(guild.ownerId)?.user.tag
-                    },
-                    joinedAt: guild.joinedAt
-                },
-                leaveChannel: null  // Default leave channel to null
-            });
-            if (!guild.id) {
-                throw new Error('Guild ID is undefined');
-            }
-            await guildData.save();
-        }
-        return guildData;
-    },
-
-    updateSettingsar: async (guildID, data) => {
-        return Model.findOneAndUpdate({ _id: guildID }, { $set: data }, { upsert: true, new: true });
+  getSettingsar: async guild => {
+    if (!guild?.id) throw new Error('Guild ID is required.');
+    let value = await db.get(PREFIX + guild.id);
+    if (!value) {
+      value = {
+        _id: guild.id,
+        data: {
+          name: guild.name,
+          region: guild.preferredLocale,
+          owner: { id: guild.ownerId, tag: guild.members?.cache?.get(guild.ownerId)?.user?.tag },
+          joinedAt: guild.joinedAt
+        },
+        ...defaults()
+      };
+      await db.set(PREFIX + guild.id, value);
     }
+    return settings(value);
+  },
+  updateSettingsar: async (guildID, data) => {
+    const current = await db.get(PREFIX + guildID) || { _id: guildID, ...defaults() };
+    const updated = { ...current, ...data };
+    await db.set(PREFIX + guildID, updated);
+    return settings(updated);
+  }
 };
