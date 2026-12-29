@@ -36,12 +36,12 @@ module.exports = class Matrix extends Client {
     };
     this.util = new Utils(this);
     this.Sweeper = new Sweepers(this);
-    this.color = '0xFF0000';
+    this.color = '#E8A23A';
     this.support = 'https://discord.gg/uxwbXCkndv';
     this.cooldowns = new Collection();
     this.snek = require('axios');
 
-    this.on('error', error => console.error('[Matrix] Client error:', error));
+    this.on('error', error => console.error('[Kaaju] Client error:', error));
     process.on('unhandledRejection', error => console.error('[Matrix] Unhandled rejection:', error));
     process.on('uncaughtException', error => console.error('[Matrix] Uncaught exception:', error));
     process.on('warning', warning => console.warn('[Matrix] Warning:', warning));
