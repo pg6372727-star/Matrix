@@ -88,7 +88,7 @@ module.exports = {
                 new MessageButton()
                     .setLabel('Invite Me')
                     .setStyle('LINK')
-                    .setURL('https://discord.com/api/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot'),
+                    .setURL(`https://discord.com/api/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot`),
                 new MessageButton()
                     .setLabel('Support')
                     .setStyle('LINK')
