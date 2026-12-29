@@ -86,7 +86,7 @@ module.exports = {
                     new MessageEmbed()
 .setTitle('<a:giftr_gift:1303862171507228714> __**Giveaway Rerolled**__ <a:giftr_gift:1303862171507228714> ')
 .setDescription(`**Prize:** ${giveaway.prize}
-**New Winners:** ${winners}
+**New Winners:** ${newWinners.map((id) => `<@${id}>`).join(', ')}
  **Hosted By:** ${message.author}`)
 .setColor('BLACK')
                 ]
