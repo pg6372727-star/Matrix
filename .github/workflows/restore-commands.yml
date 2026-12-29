@@ -1,0 +1,53 @@
+name: Restore command sources
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/restore-commands.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Install RAR extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y 7zip || sudo apt-get install -y p7zip-full
+
+      - name: Extract command source files
+        run: |
+          mkdir -p commands
+          if command -v 7zz >/dev/null 2>&1; then
+            7zz x commands/commands.rar -ocommands -y
+          elif command -v 7z >/dev/null 2>&1; then
+            7z x commands/commands.rar -ocommands -y
+          else
+            echo "No 7-Zip executable was installed."
+            exit 1
+          fi
+          count=$(find commands -type f -name '*.js' | wc -l)
+          echo "Extracted $count JavaScript command files."
+          test "$count" -ge 150
+
+      - name: Commit restored source files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add commands
+          if git diff --cached --quiet; then
+            echo "No extracted command files changed."
+          else
+            git commit -m "Restore extracted multipurpose command sources"
+            git push origin main
+          fi
