@@ -7,11 +7,13 @@ module.exports = async (client) => {
             let before = o.roles.cache.has(role.id)
             let after = n.roles.cache.has(role.id)
             if (!before && after) {
-       await client.db.push(`noprefix_${client.user.id}`,n.id)      
+       await client.db.push(`noprefix_${client.user.id}`,n.id)
+       client.noprefix.add(n.id)      
        await client.channels.cache.get(`1301957330627334225`).send(`Auto Noprefix Added To ${n} With Reason : \`Boosted The Server\``)
             }
             if (before && !after) {
-                await client.db.pull(`noprefix_${client.user.id}`,o.id)       
+                await client.db.pull(`noprefix_${client.user.id}`,o.id)
+                client.noprefix.delete(o.id)       
                 await client.channels.cache.get(`1302336384824115250`).send(`Auto Noprefix Removed To ${o} With Reason : \`Removed The Boost\``)
 
                      }
