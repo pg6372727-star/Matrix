@@ -2,8 +2,8 @@ require('dotenv').config();
 require('module-alias/register');
 require('./structures/compat');
 
-const Matrix = require('./structures/matrix.js');
-const client = new Matrix();
+const Kaaju = require('./structures/kaaju.js');
+const client = new Kaaju();
 
 async function main() {
   try {
