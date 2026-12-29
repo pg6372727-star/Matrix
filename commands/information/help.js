@@ -1,225 +1,138 @@
 const { MessageEmbed, MessageActionRow, MessageButton, MessageSelectMenu } = require('discord.js');
 
+const PAGE_SIZE = 20;
+const clean = (value) => String(value || 'other').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
 module.exports = {
     name: 'help',
     aliases: ['h'],
     category: 'info',
     premium: false,
-    run: async (client, message, args) => {
-        const prefix = message.guild?.prefix || '.'; // Default prefix if not set
+    description: 'Browse Kaaju commands by category.',
+    run: async (client, message) => {
+        const prefix = message.guild?.prefix || '.';
+        const allCommands = [...client.commands.values()]
+            .filter(command => command && command.name)
+            .sort((a, b) => String(a.name).localeCompare(String(b.name)));
 
-        // First MessageSelectMenu (Main Categories)
-        const selectMenu1 = new MessageSelectMenu()
-            .setCustomId('categorySelect1')
-            .setPlaceholder('> Select Main Category')
-            .addOptions([
-                {
-                    label: 'All',
-                    value: 'all',
-                    description: 'Show all commands',
-                },
-                {
-                    label: 'AntiNuke',
-                    value: 'antinuke',
-                    description: 'Commands related to AntiNuke',
-                },
-                {
-                    label: 'Moderation',
-                    value: 'mod',
-                    description: 'Commands related to Moderation',
-                },
-                {
-                    label: 'Utility',
-                    value: 'info',
-                    description: 'Utility commands',
-                },
-                {
-                    label: 'Welcomer',
-                    value: 'welcomer',
-                    description: 'Commands for Welcomer',
-                },
-                {
-                    label: 'Voice',
-                    value: 'voice',
-                    description: 'Commands related to Voice',
-                },
-            ]);
+        const categoryMap = new Map();
+        for (const command of allCommands) {
+            const key = clean(command.category || command.directory || 'other');
+            if (!categoryMap.has(key)) categoryMap.set(key, []);
+            categoryMap.get(key).push(command);
+        }
 
-        // Second MessageSelectMenu (Sub-Categories or Additional Features)
-        const selectMenu2 = new MessageSelectMenu()
-            .setCustomId('categorySelect2')
-            .setPlaceholder('> Select Extra Features')
-            .addOptions([
-                {
-                    label: 'Logging',
-                    value: 'logging',
-                    description: 'Commands for Logging',
-                },
-                {
-                    label: 'Automod',
-                    value: 'automod',
-                    description: 'Commands for Automod',
-                },
-                {
-                    label: 'Custom Role',
-                    value: 'customrole',
-                    description: 'Commands for Custom Roles',
-                },
-                {
-                    label: 'Giveaway',
-                    value: 'giveaway',
-                    description: 'Commands for Giveaway',
-                },
-                {
-                    label: 'Autoresponder',
-                    value: 'autoresponder',
-                    description: 'Commands for AutoResponder',
-                },
-                {
-                    label: 'Ticket',
-                    value: 'ticket',
-                    description: 'Commands for Ticket',
-                },
-            ]);
+        const categories = [...categoryMap.keys()].sort();
+        const options = [
+            { label: 'All commands', value: 'all', description: 'Browse every loaded command.' },
+            ...categories.slice(0, 24).map(key => ({
+                label: key.slice(0, 25),
+                value: key.slice(0, 100),
+                description: `Browse ${categoryMap.get(key).length} commands.`.slice(0, 100)
+            }))
+        ];
 
-        // Create action row with buttons
-        const actionRow = new MessageActionRow()
-            .addComponents(
-                new MessageButton()
-                    .setLabel('Invite Me')
-                    .setStyle('LINK')
-                    .setURL(`https://discord.com/api/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot`),
-                new MessageButton()
-                    .setLabel('Support')
-                    .setStyle('LINK')
-                    .setURL('https://discord.gg/uxwbXCkndv'),
-                new MessageButton()
-                    .setLabel('Home')
-                    .setCustomId('homeButton')
-                    .setStyle('SECONDARY'),
-                new MessageButton()
-                    .setLabel('Delete')
-                    .setCustomId('deleteButton')
-                    .setStyle('DANGER')
-            );
+        const menu = new MessageSelectMenu()
+            .setCustomId('kaaju_help_category')
+            .setPlaceholder('Choose a command category')
+            .addOptions(options);
 
-        // Embed message
-        const embed = new MessageEmbed()
-            .setColor(client.color) // Red color for the embed
-            .setAuthor({
-                name: message.author.tag,
-                iconURL: message.author.displayAvatarURL({ dynamic: true })
-            })
+        const controls = (page, totalPages, home = false) => new MessageActionRow().addComponents(
+            new MessageButton().setCustomId('kaaju_help_prev').setLabel('Previous').setStyle('SECONDARY').setDisabled(home || page <= 0),
+            new MessageButton().setCustomId('kaaju_help_next').setLabel('Next').setStyle('SECONDARY').setDisabled(home || page >= totalPages - 1),
+            new MessageButton().setCustomId('kaaju_help_home').setLabel('Home').setStyle('PRIMARY').setDisabled(home),
+            new MessageButton().setCustomId('kaaju_help_delete').setLabel('Delete').setStyle('DANGER')
+        );
+
+        const homeEmbed = new MessageEmbed()
+            .setColor(client.color || '#D4AF37')
+            .setAuthor(message.author.tag, message.author.displayAvatarURL({ dynamic: true }))
             .setThumbnail(client.user.displayAvatarURL({ dynamic: true }))
-            .setDescription(
-                `Hello! I'm Kaaju 💤, your multipurpose Discord bot.\n\n💤 Prefix for this server: \`${prefix}\`\n💤Type \`${prefix}antinuke enable\` to get started up!\n💤 Total Commands: \`${client.commands.size}\`\n`
+            .setDescription([
+                `Hello! I'm **Kaaju 💤**, your multipurpose Discord bot.`,
+                '',
+                `**Prefix:** \`${prefix}\``,
+                `**Commands loaded:** ${allCommands.length}`,
+                `**Quick start:** \`${prefix}help\``,
+                '',
+                '**Choose a category below to browse commands.**'
+            ].join('\n'))
+            .addFields(
+                { name: 'Main modules', value: '🛡️ Security • 🔨 Moderation • 🧰 Utility • 👋 Welcomer', inline: false },
+                { name: 'More modules', value: '🔊 Voice • 🌐 Logging • ⚙️ Automod • 🎉 Giveaways • 🎫 Tickets', inline: false },
+                { name: 'Links', value: '[Support Server](https://discord.gg/uxwbXCkndv) • [Invite Kaaju](https://discord.com/oauth2/authorize?client_id=' + client.user.id + '&permissions=8&scope=bot%20applications.commands)', inline: false }
             )
-            .addField(
-                '__Main Modules__',
-                `
-                🛡️ **AntiNuke**\n🔨 **Moderation**\n🧰 **Utility**\n👋 **Welcomer**\n**Links**\n[Support](https://discord.gg/uxwbXCkndv) **|** [Invite Me](https://discord.com/oauth2/authorize?client_id=1317459455516086292&permissions=8&integration_type=0&scope=bot+applications.commands)
-                `,
-                true
-            )
-            .addField('\u200b', '\u200b', true)
-            .addField(
-                '__Extra Modules__',
-                `
-                🔊 **Voice**\n🔨 **Custom Role**\n🌐 **Logging**\n⚙️ **Automod**\n🎉 **Giveaway**\n📢 **AutoResponder**\n🔊 **Join To Create**\n🎫 **Fun**
-                `,
-                true
-            )
-            .setFooter({
-                text: 'Kaaju 💤 • Multipurpose Bot',
-                iconURL: client.user.displayAvatarURL()
-            });
+            .setFooter('Kaaju 💤 • Multipurpose Bot');
 
-        // Send the initial help message with both select menus
-        const helpMessage = await message.channel.send({
-            embeds: [embed],
-            components: [actionRow, new MessageActionRow().addComponents(selectMenu1), new MessageActionRow().addComponents(selectMenu2)]
-        });
+        const rows = [new MessageActionRow().addComponents(menu)];
+        const helpMessage = await message.channel.send({ embeds: [homeEmbed], components: [...rows, controls(0, 1, true)] });
 
-        // Component collector for interactions
+        let selected = 'all';
+        let page = 0;
+        let closed = false;
+        const getCommands = () => selected === 'all' ? allCommands : (categoryMap.get(selected) || []);
+        const render = async (interaction) => {
+            const list = getCommands();
+            const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+            page = Math.min(Math.max(page, 0), totalPages - 1);
+            const visible = list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+            const heading = selected === 'all' ? 'All commands' : `${selected.charAt(0).toUpperCase() + selected.slice(1)} commands`;
+            const description = visible.length
+                ? visible.map(command => `• \`${command.name}\`${command.aliases?.length ? ` — aliases: ${command.aliases.map(alias => `\`${alias}\``).join(', ')}` : ''}`).join('\n')
+                : 'No commands were found in this category.';
+            const embed = new MessageEmbed()
+                .setColor(client.color || '#D4AF37')
+                .setAuthor(client.user.username, client.user.displayAvatarURL({ dynamic: true }))
+                .setTitle(heading)
+                .setDescription(description.slice(0, 4000))
+                .setFooter(`Page ${page + 1}/${totalPages} • ${list.length} commands • Kaaju 💤`);
+            const payload = { embeds: [embed], components: [new MessageActionRow().addComponents(menu), controls(page, totalPages)] };
+            if (interaction) return interaction.update(payload);
+            return helpMessage.edit(payload);
+        };
+
         const collector = helpMessage.createMessageComponentCollector({
-            filter: (i) => i.user.id === message.author.id,
-            time: 60000
+            filter: interaction => interaction.user.id === message.author.id,
+            time: 120000
         });
 
-        collector.on('collect', async (i) => {
-            if (i.customId === 'deleteButton') {
-                await helpMessage.delete();
-                return;
-            }
-
-            if (i.customId === 'homeButton' || i.values?.[0] === 'home') {
-                await i.deferUpdate();
-                return helpMessage.edit({
-                    embeds: [embed],
-                    components: [actionRow, new MessageActionRow().addComponents(selectMenu1), new MessageActionRow().addComponents(selectMenu2)]
-                });
-            }
-
-            await i.deferUpdate();
-
-            const category = i.values[0];
-            let commands = [];
-
-            // Handling categories for the first select menu (Main Categories)
-            if (i.customId === 'categorySelect1') {
-                if (category === 'all') {
-                    commands = client.commands.map((x) => `\`${x.name}\``);
-                } else {
-                    const categoryMap = {
-                        antinuke: 'security',
-                        mod: 'mod',
-                        info: 'info',
-                        welcomer: 'welcomer',
-                        voice: 'voice',
-                    };
-                    const filteredCategory = categoryMap[category];
-                    commands = client.commands
-                        .filter((x) => x.category === filteredCategory)
-                        .map((x) => `\`${x.name}\``);
+        collector.on('collect', async interaction => {
+            try {
+                if (interaction.customId === 'kaaju_help_delete') {
+                    closed = true;
+                    collector.stop('deleted');
+                    await interaction.deferUpdate();
+                    return helpMessage.delete().catch(() => {});
                 }
+                if (interaction.isSelectMenu?.() || interaction.customId === 'kaaju_help_category') {
+                    selected = interaction.values?.[0] || 'all';
+                    page = 0;
+                    return render(interaction);
+                }
+                if (interaction.customId === 'kaaju_help_home') {
+                    selected = 'all';
+                    page = 0;
+                    return interaction.update({ embeds: [homeEmbed], components: [...rows, controls(0, 1, true)] });
+                }
+                const totalPages = Math.max(1, Math.ceil(getCommands().length / PAGE_SIZE));
+                if (interaction.customId === 'kaaju_help_prev') page = Math.max(0, page - 1);
+                if (interaction.customId === 'kaaju_help_next') page = Math.min(totalPages - 1, page + 1);
+                return render(interaction);
+            } catch (error) {
+                if (!interaction.replied && !interaction.deferred) {
+                    await interaction.reply({ content: 'The help menu could not be updated. Please run help again.', ephemeral: true }).catch(() => {});
+                }
+                client.logger?.log?.(`Help menu error: ${error.message}`, 'error');
             }
-
-            // Handling categories for the second select menu (Extra Features)
-            if (i.customId === 'categorySelect2') {
-                const extraCategoryMap = {
-                    logging: 'logging',
-                    automod: 'automod',
-                    customrole: 'customrole',
-                    giveaway: 'giveaway',
-                    autoresponder: 'autoresponder',
-                    ticket: 'ticket',
-                };
-                const filteredCategory = extraCategoryMap[category];
-                commands = client.commands
-                    .filter((x) => x.category === filteredCategory)
-                    .map((x) => `\`${x.name}\``);
-            }
-
-            const categoryEmbed = new MessageEmbed()
-                .setColor(client.color)
-                .setAuthor({
-                    name: client.user.username,
-                    iconURL: client.user.displayAvatarURL()
-                })
-                .setDescription(
-                    `**${category.charAt(0).toUpperCase() + category.slice(1)} Commands**\n${commands.join(', ')}`
-                );
-
-            helpMessage.edit({
-                embeds: [categoryEmbed],
-                components: [actionRow, new MessageActionRow().addComponents(selectMenu1), new MessageActionRow().addComponents(selectMenu2)]
-            });
         });
 
-        collector.on('end', collected => {
-            if (collected.size === 0) {
-                helpMessage.edit({ components: [] });
-            }
+        collector.on('end', async () => {
+            if (closed) return;
+            const disabledRows = [
+                new MessageActionRow().addComponents(menu.setDisabled?.(true) || menu),
+                controls(0, 1, true)
+            ];
+            await helpMessage.edit({ components: disabledRows }).catch(() => {});
         });
     }
 };
