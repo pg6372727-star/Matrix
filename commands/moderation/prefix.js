@@ -41,16 +41,16 @@ module.exports = {
                 .setColor('#db0505')
             return message.channel.send({ embeds: [embed] })
         }
-        if (args.join('') === '&') {
+        if (args.join('') === '.') {
             client.db.delete(`prefix_${message.guild.id}`)
             const embed = new MessageEmbed()
-                .setDescription('Reseted Prefix')
+                .setDescription('Prefix reset to the default `.`')
                 .setColor('#db0505')
             return await message.channel.send({ embeds: [embed] })
         }
 
         await client.db.set(`prefix_${message.guild.id}`, args[0])
-        client.util.setPrefix(message, client)
+        await client.util.setPrefix(message, client)
         const embed = new MessageEmbed()
             .setDescription(`New Prefix For This Server Is ${args[0]}`)
             .setColor('#db0505')
