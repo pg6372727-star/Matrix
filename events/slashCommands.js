@@ -52,6 +52,7 @@ module.exports = (client) => {
     const rawArgs = interaction.options.getString('arguments') || '';
     const args = rawArgs.trim() ? rawArgs.trim().split(/\s+/) : [];
     const prefix = (await client.db.get(`prefix_${interaction.guildId}`)) || '.';
+    interaction.guild.prefix = prefix;
     const mentionIds = [...rawArgs.matchAll(/<@!?(\d+)>/g)].map(match => match[1]);
     const userMentions = mentionIds.map(id => client.users.cache.get(id)).filter(Boolean);
     const memberMentions = mentionIds.map(id => interaction.guild.members.cache.get(id)).filter(Boolean);
